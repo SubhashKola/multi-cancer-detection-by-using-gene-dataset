@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeneWise AI | Model Information</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">✦ GeneWise <span>AI</span></div>
+    <nav aria-label="Main navigation">
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('prediction_page') }}">Cancer Prediction</a>
+      <a href="{{ url_for('explainable_page') }}">Explainable AI</a>
+      <a class="active" aria-current="page" href="{{ url_for('model_information_page') }}">Model Information</a>
+      <a href="{{ url_for('prediction_history') }}">
+    My Prediction History
+</a>
+    </nav>
+
+{% if session.get('user_id') %}
+
+    <div class="user-profile">
+
+        <div class="profile-avatar">
+            {{ session.get('full_name', 'User')[0] | upper }}
+        </div>
+
+        <div class="profile-details">
+
+            <span>Logged in as</span>
+
+            <strong>{{ session.get('full_name') }}</strong>
+
+            <small>
+                {{ session.get('role', 'user') | capitalize }}
+            </small>
+
+        </div>
+
+    </div>
+
+    {% if session.get('role') == 'admin' %}
+
+        <a class="admin-access"
+           href="{{ url_for('admin_dashboard') }}">
+            Admin Dashboard
+        </a>
+
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit" class="user-logout">
+            Logout
+        </button>
+
+    </form>
+
+{% endif %}
+
+    <div class="side-note">Research and educational prototype</div>
+  </aside>
+  <main class="content">
+    <div class="eyebrow">GENEWISE AI / MODEL EVALUATION</div>
+    <h1>Model Information</h1>
+    <p class="lead">Training methodology, evaluation metrics and responsible interpretation.</p>
+
+    <section class="stats" aria-label="Dataset overview">
+      <article class="stat"><div class="label">Training dataset samples</div><strong>801</strong></article>
+      <article class="stat"><div class="label">Original gene features</div><strong>20,531</strong></article>
+      <article class="stat"><div class="label">Tumour classes</div><strong>5</strong></article>
+    </section>
+
+    <section class="panel">
+      <h2>Five-fold cross-validation — training partition</h2>
+      <p class="muted">Mean accuracy and macro F1 from five-fold cross-validation on the training portion (640 samples). These are not held-out test or external-validation results.</p>
+      <div class="table-scroll"><table class="metrics-table">
+        <thead><tr><th>Algorithm</th><th>Mean accuracy</th><th>Accuracy SD</th><th>Mean macro F1</th></tr></thead>
+        <tbody>
+          <tr><td>Logistic Regression</td><td>99.84%</td><td>0.31%</td><td>99.87%</td></tr>
+          <tr><td>Support Vector Machine</td><td>99.69%</td><td>0.38%</td><td>99.74%</td></tr>
+          <tr><td>Random Forest</td><td>99.69%</td><td>0.38%</td><td>99.74%</td></tr>
+          <tr><td>Neural Network (MLP)</td><td>99.22%</td><td>0.49%</td><td>99.11%</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Mean cross-validation accuracy</h3>
+      <div class="comparison" role="img" aria-label="Cross-validation mean accuracies: Logistic Regression 99.84 percent, SVM 99.69 percent, Random Forest 99.69 percent, Neural Network 99.22 percent">
+        <div class="metric-bar"><span>Logistic Regression</span><div class="metric-track"><div style="width:99.84%"></div></div><strong>99.84%</strong></div>
+        <div class="metric-bar"><span>SVM</span><div class="metric-track"><div style="width:99.69%"></div></div><strong>99.69%</strong></div>
+        <div class="metric-bar"><span>Random Forest</span><div class="metric-track"><div style="width:99.69%"></div></div><strong>99.69%</strong></div>
+        <div class="metric-bar"><span>Neural Network</span><div class="metric-track"><div style="width:99.22%"></div></div><strong>99.22%</strong></div>
+      </div>
+      <p class="muted">Bars use a zero baseline and are intentionally similar because the reported results are close.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Compact Random Forest — held-out evaluation</h2>
+      <div class="model-kpis">
+        <div><span>Held-out accuracy</span><strong>98.76%</strong></div>
+        <div><span>Macro F1</span><strong>98.93%</strong></div>
+        <div><span>Correct predictions</span><strong>159 / 161</strong></div>
+        <div><span>Required gene features</span><strong>500</strong></div>
+      </div>
+      <p class="muted">The 500-gene model uses a separate fitted preprocessing and classification pipeline. The test partition contains 161 samples; two were misclassified. These results should not be confused with the cross-validation metrics above.</p>
+      <div class="table-scroll"><table class="metrics-table">
+        <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Test support</th></tr></thead>
+        <tbody>
+          <tr><td>BRCA — Breast</td><td>0.97</td><td>1.00</td><td>0.98</td><td>60</td></tr>
+          <tr><td>COAD — Colon</td><td>1.00</td><td>1.00</td><td>1.00</td><td>16</td></tr>
+          <tr><td>KIRC — Kidney</td><td>1.00</td><td>1.00</td><td>1.00</td><td>30</td></tr>
+          <tr><td>LUAD — Lung</td><td>1.00</td><td>0.93</td><td>0.96</td><td>28</td></tr>
+          <tr><td>PRAD — Prostate</td><td>1.00</td><td>1.00</td><td>1.00</td><td>27</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Class metrics are rounded to two decimals, matching the training output.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Model inputs and workflow</h2>
+      <div class="mode-grid">
+        <div class="mode-card"><h3>Full Random Forest</h3><p>Requires the exact 20,531 gene columns in the saved full-model metadata. Uses the saved preprocessing and classification pipeline.</p></div>
+        <div class="mode-card"><h3>Compact Random Forest</h3><p>Requires the exact 500 selected gene columns in the compact metadata. Feature selection was fitted on training data, not on the held-out test partition.</p></div>
+      </div>
+      <p class="muted">The training experiment used a stratified 80/20 train/test split (640 training and 161 test samples). The website loads saved models; uploading a CSV does not retrain them or add new tumour classes.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Supported classes</h2>
+      <div class="chips"><span>BRCA · Breast</span><span>COAD · Colon</span><span>KIRC · Kidney</span><span>LUAD · Lung</span><span>PRAD · Prostate</span></div>
+      <h2>Limitations and responsible use</h2>
+      <ul class="limitations">
+        <li>Only five tumour categories are supported; the system cannot detect healthy controls or unknown tumour types.</li>
+        <li>Predicted-class scores are model outputs, not calibrated clinical probabilities or diagnostic certainty.</li>
+        <li>Input genes, ordering and measurement conventions must be compatible with training data.</li>
+        <li>The small research dataset and lack of independent external validation limit generalisability.</li>
+        <li>SHAP values describe model behaviour; they do not establish biological causation.</li>
+      </ul>
+    </section>
+    <p class="disclaimer">For educational research only. Not intended for medical diagnosis, screening, or clinical decision-making.</p>
+  </main>
+</div>
+</body>
+</html>

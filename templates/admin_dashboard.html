@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | GENEWise AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h1>GENEWise <span>AI</span></h1>
+            <p>Administration Portal</p>
+        </div>
+
+        <nav class="navigation">
+
+            <a href="#overview" class="nav-link">
+                Overview
+            </a>
+
+            <a href="#users" class="nav-link">
+                Manage Users
+            </a>
+
+            <a href="#analytics" class="nav-link">
+                Prediction Analytics
+            </a>
+
+            <a href="#activities" class="nav-link">
+                Activity Logs
+            </a>
+
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                Main Website
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="admin-profile">
+                <strong>{{ admin_name }}</strong>
+                <p>Administrator</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <!-- Main dashboard -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Welcome back, {{ admin_name }}</p>
+            </div>
+
+            <span class="system-status">
+                Admin Session Active
+            </span>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Overview statistics -->
+        <section id="overview">
+
+            <h2 class="section-title">System Overview</h2>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <p>Registered Users</p>
+                    <h2 class="teal">{{ total_users }}</h2>
+                    <span>Normal user accounts</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Active Users</p>
+                    <h2 class="blue">{{ active_users }}</h2>
+                    <span>Accounts with access</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Inactive Users</p>
+                    <h2 class="red">{{ inactive_users }}</h2>
+                    <span>Deactivated accounts</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Administrators</p>
+                    <h2 class="yellow">{{ total_admins }}</h2>
+                    <span>Administrator accounts</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Total Predictions</p>
+                    <h2 class="purple">{{ total_predictions }}</h2>
+                    <span>Saved classification results</span>
+                </div>
+
+                <div class="stat-card">
+                    <p>Model Configurations</p>
+                    <h2 class="teal">2</h2>
+                    <span>Full and compact models</span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Prediction analytics -->
+        <section id="analytics" class="panel">
+
+            <div class="panel-header">
+                <h2>Cancer Classification Analytics</h2>
+                <p>Distribution of saved model predictions</p>
+            </div>
+
+            {% set max_count = cancer_counts.values() | max %}
+
+            <div class="chart-container">
+
+                {% for cancer, count in cancer_counts.items() %}
+
+                    <div class="chart-row">
+
+                        <span class="chart-label">
+                            {{ cancer }}
+                        </span>
+
+                        <div class="chart-track">
+
+    <progress class="chart-progress {{ cancer }}"
+              value="{{ count }}"
+              max="{{ max_count if max_count > 0 else 1 }}">
+    </progress>
+
+</div>
+
+                        <span class="chart-value">
+                            {{ count }}
+                        </span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if total_predictions == 0 %}
+                <p class="empty-message">
+                    No prediction records are available yet.
+                </p>
+            {% endif %}
+
+        </section>
+
+        <!-- User management -->
+        <section id="users" class="panel">
+
+            <div class="panel-header">
+                <h2>Registered Accounts</h2>
+                <p>View administrator and user accounts</p>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email Address</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Registered On (UTC)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                            <tr>
+
+                                <td>{{ user.id }}</td>
+
+                                <td>{{ user.full_name }}</td>
+
+                                <td>{{ user.email }}</td>
+
+                                <td>
+                                    <span class="role {{ user.role }}">
+                                        {{ user.role | capitalize }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="status {{ user.status }}">
+                                        {{ user.status | capitalize }}
+                                    </span>
+                                </td>
+
+                                <td>{{ user.created_at }}</td>
+
+<td>
+
+    {% if user.role == 'admin' %}
+
+        <span class="protected-label">
+            Protected
+        </span>
+
+    {% else %}
+
+        <form method="POST"
+              action="{{ url_for('update_user_status', user_id=user.id) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            {% if user.status == 'active' %}
+
+                <input type="hidden"
+                       name="status"
+                       value="inactive">
+
+                <button type="submit" class="deactivate-button">
+                    Deactivate
+                </button>
+
+            {% else %}
+
+                <input type="hidden"
+                       name="status"
+                       value="active">
+
+                <button type="submit" class="activate-button">
+                    Activate
+                </button>
+
+            {% endif %}
+
+        </form>
+
+    {% endif %}
+
+</td>
+
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="7">
+                                    No registered accounts found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Recent activities -->
+        <section id="activities" class="panel">
+
+            <div class="panel-header">
+                <h2>Recent Activity Logs</h2>
+                <p>Latest recorded system activities</p>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Activity</th>
+                            <th>Date and Time (UTC)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for activity in recent_activities %}
+
+                            <tr>
+                                <td>{{ activity.full_name }}</td>
+                                <td>{{ activity.activity }}</td>
+                                <td>{{ activity.created_at }}</td>
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="3">
+                                    No activity records available.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <footer>
+            <p>MEGHAWise AI | Administration Portal</p>
+            <p>Explainable Multi-Cancer Classification System</p>
+            <p>For educational and research purposes only.</p>
+        </footer>
+
+    </main>
+
+</body>
+</html>

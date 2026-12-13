@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <title>GeneWise AI | Prediction</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="shell">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                ✦ GeneWise <span>AI</span>
+            </div>
+
+            <nav aria-label="Main navigation">
+
+                <a href="{{ url_for('dashboard') }}">
+                    Dashboard
+                </a>
+
+                <a class="active"
+                   href="{{ url_for('prediction_page') }}">
+                    Cancer Prediction
+                </a>
+
+                <a href="{{ url_for('explainable_page') }}">
+                    Explainable AI
+                </a>
+
+                <a href="{{ url_for('model_information_page') }}">
+                    Model Information
+                </a>
+                <a href="{{ url_for('prediction_history') }}">
+    My Prediction History
+</a>
+
+            </nav>
+
+           
+{% if session.get('user_id') %}
+
+    <div class="user-profile">
+
+        <div class="profile-avatar">
+            {{ session.get('full_name', 'User')[0] | upper }}
+        </div>
+
+        <div class="profile-details">
+
+            <span>Logged in as</span>
+
+            <strong>{{ session.get('full_name') }}</strong>
+
+            <small>
+                {{ session.get('role', 'user') | capitalize }}
+            </small>
+
+        </div>
+
+    </div>
+
+    {% if session.get('role') == 'admin' %}
+
+        <a class="admin-access"
+           href="{{ url_for('admin_dashboard') }}">
+            Admin Dashboard
+        </a>
+
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit" class="user-logout">
+            Logout
+        </button>
+
+    </form>
+
+{% endif %}
+
+            <div class="side-note">
+                Educational research prototype
+            </div>
+
+        </aside>
+
+        <!-- Main content -->
+
+        <main class="content">
+
+            <div class="eyebrow">
+                GENEWISE AI / CLASSIFICATION
+            </div>
+
+            <h1>Cancer Prediction</h1>
+
+            <p class="lead">
+                Select a trained model and upload a compatible
+                gene-expression CSV.
+            </p>
+
+            <!-- Prediction form -->
+
+            <section class="panel">
+
+                <form id="predict-form">
+
+                    <label for="mode">Model</label>
+
+                    <select id="mode" name="mode">
+
+                        <option value="compact">
+                            Compact — 500 selected genes
+                        </option>
+
+                        <option value="full">
+                            Full — 20,531 genes
+                        </option>
+
+                    </select>
+
+                    <p class="muted" id="requirements">
+                        Compact mode requires the exact 500 genes
+                        from compact_500_metadata.json.
+                    </p>
+
+                    <label for="file">CSV file</label>
+
+                    <input id="file"
+                           name="file"
+                           type="file"
+                           accept=".csv,text/csv"
+                           required>
+
+                    <label for="sample_index">
+                        Sample number (1-based)
+                    </label>
+
+                    <input id="sample_index"
+                           name="sample_index"
+                           type="number"
+                           min="1"
+                           value="1"
+                           required>
+
+                    <button type="submit" id="submit">
+                        Validate and Predict
+                    </button>
+
+                </form>
+
+                <p id="status"
+                   role="status"
+                   aria-live="polite">
+                </p>
+
+            </section>
+
+            <!-- Prediction results -->
+
+            <section class="panel" id="result" hidden>
+
+                <h2 id="result-title"></h2>
+
+                <p id="result-detail"></p>
+
+                <div id="scores"></div>
+
+            </section>
+
+            <!-- Research disclaimer -->
+
+            <p class="disclaimer">
+                Research tumour-type classification only.
+                The model does not identify healthy controls,
+                unknown cancer classes or establish a medical
+                diagnosis.
+            </p>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/prediction.js') }}">
+    </script>
+
+</body>
+
+</html>

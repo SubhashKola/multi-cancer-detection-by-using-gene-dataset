@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GENEWise AI | Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">✦GENEWise <span>AI</span></div>
+      <nav aria-label="Main navigation"><a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('prediction_page') }}">Cancer Prediction</a>
+        <a href="{{ url_for('explainable_page') }}">Explainable AI</a>
+        <a href="{{ url_for('model_information_page') }}">Model Information</a>
+        <a href="{{ url_for('prediction_history') }}">
+    My Prediction History
+</a></nav>
+
+{% if session.get('user_id') %}
+
+    <div class="user-profile">
+
+        <div class="profile-avatar">
+            {{ session.get('full_name', 'User')[0] | upper }}
+        </div>
+
+        <div class="profile-details">
+
+            <span>Logged in as</span>
+
+            <strong>{{ session.get('full_name') }}</strong>
+
+            <small>
+                {{ session.get('role', 'user') | capitalize }}
+            </small>
+
+        </div>
+
+    </div>
+
+    {% if session.get('role') == 'admin' %}
+
+        <a class="admin-access"
+           href="{{ url_for('admin_dashboard') }}">
+            Admin Dashboard
+        </a>
+
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('logout') }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <button type="submit" class="user-logout">
+            Logout
+        </button>
+
+    </form>
+
+{% endif %}
+      
+<div class="side-note">Research and educational prototype</div>
+    </aside>
+    <main class="content">
+      <div class="eyebrow">GENE EXPRESSION ANALYTICS</div>
+      <h1>GENEWise AI Dashboard</h1>
+      <p class="lead">Explainable machine-learning classification of research tumour samples.</p>
+      <section class="stats" aria-label="Training dataset statistics">
+        <article class="stat"><div class="label">Training Samples</div><strong>{{ training_samples }}</strong></article>
+        <article class="stat"><div class="label">Gene Features</div><strong>{{ '{:,}'.format(gene_features) }}</strong></article>
+        <article class="stat"><div class="label">Supported Classes</div><strong>{{ cancer_classes }}</strong></article>
+      </section>
+      <section class="panel">
+        <h2>Supported tumour classes</h2>
+        <div class="chips"><span>BRCA · Breast</span><span>COAD · Colon</span><span>KIRC · Kidney</span><span>LUAD · Lung</span><span>PRAD · Prostate</span></div>
+        <p class="muted">These are the five classes learned by the trained models. Uploading a different CSV does not add new classes.</p>
+      </section>
+      <section class="panel">
+    <h2>GENEWise AI System Overview</h2>
+
+    <p>
+        GENEWise AI integrates machine learning and
+        explainable artificial intelligence to classify
+        research tumour samples using gene-expression data.
+    </p>
+
+    <p>
+        Explore the trained models, performance evaluation,
+        feature selection and classification methodology.
+    </p>
+
+    <a href="{{ url_for('model_information_page') }}">
+        Explore Model Information →
+    </a>
+</section>
+      <p class="disclaimer">For educational research only. Not intended for medical diagnosis or clinical decision-making.</p>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>GeneWise AI | Prediction History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/history.css') }}">
+
+</head>
+
+<body>
+
+    <div class="shell">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                ✦ GeneWise <span>AI</span>
+            </div>
+
+            <nav aria-label="Main navigation">
+
+                <a href="{{ url_for('dashboard') }}">
+                    Dashboard
+                </a>
+
+                <a href="{{ url_for('prediction_page') }}">
+                    Cancer Prediction
+                </a>
+
+                <a href="{{ url_for('explainable_page') }}">
+                    Explainable AI
+                </a>
+
+                <a href="{{ url_for('model_information_page') }}">
+                    Model Information
+                </a>
+
+                <a class="active"
+                   href="{{ url_for('prediction_history') }}">
+                    My Prediction History
+                </a>
+
+            </nav>
+
+            <div class="history-profile">
+
+                <p>Logged in as</p>
+
+                <strong>{{ full_name }}</strong>
+
+                <form method="POST"
+                      action="{{ url_for('logout') }}">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="history-logout">
+                        Logout
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="side-note">
+                Educational research prototype
+            </div>
+
+        </aside>
+
+        <!-- Main content -->
+
+        <main class="content">
+
+            <div class="eyebrow">
+                GENEWISE AI / PREDICTION HISTORY
+            </div>
+
+            <h1>My Prediction History</h1>
+
+            <p class="lead">
+                Welcome, {{ full_name }}.
+                View your previous research classification results.
+            </p>
+
+            <!-- Statistics cards -->
+
+            <div class="history-stats">
+
+                <div class="history-card">
+
+                    <p>Total Predictions</p>
+
+                    <h2>{{ total_predictions }}</h2>
+
+                    <span>Saved classification results</span>
+
+                </div>
+
+                <div class="history-card">
+
+                    <p>Average Model Score</p>
+
+                    <h2>
+                        {% if total_predictions > 0 %}
+                            {{ "%.2f" | format(average_confidence) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h2>
+
+                    <span>Average prediction confidence</span>
+
+                </div>
+
+            </div>
+
+            <!-- Prediction history table -->
+
+            <section class="panel">
+
+                <div class="history-header">
+
+                    <div>
+
+                        <h2>Previous Predictions</h2>
+
+                        <p>
+                            Your saved research classification records.
+                        </p>
+
+                    </div>
+
+                    <a class="new-prediction"
+                       href="{{ url_for('prediction_page') }}">
+                        + New Prediction
+                    </a>
+
+                </div>
+
+                {% if predictions %}
+
+                    <div class="history-table-container">
+
+                        <table class="history-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Model</th>
+                                    <th>Classification</th>
+                                    <th>Model Score</th>
+                                    <th>Date and Time (UTC)</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for prediction in predictions %}
+
+                                    <tr>
+
+                                        <td>
+                                            #{{ prediction.id }}
+                                        </td>
+
+                                        <td>
+
+                                            <span class="model-label">
+
+                                                {{ prediction.model_name | capitalize }}
+
+                                            </span>
+
+                                        </td>
+
+                                        <td>
+
+                                            <span class="cancer-label">
+
+                                                {{ prediction.predicted_class }}
+
+                                            </span>
+
+                                            <small class="cancer-name">
+
+                                                {{ cancer_names.get(
+                                                    prediction.predicted_class,
+                                                    prediction.predicted_class
+                                                ) }}
+
+                                            </small>
+
+                                        </td>
+
+                                        <td class="confidence-value">
+
+                                            {% if prediction.confidence is not none %}
+
+                                                {{ "%.2f" | format(prediction.confidence) }}%
+
+                                            {% else %}
+
+                                                N/A
+
+                                            {% endif %}
+
+                                        </td>
+
+                                        <td>
+                                            {{ prediction.created_at }}
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="empty-history">
+
+                        <div class="empty-icon">⌕</div>
+
+                        <h3>No Predictions Yet</h3>
+
+                        <p>
+                            Your classification results will appear
+                            here after your first successful prediction.
+                        </p>
+
+                        <a class="new-prediction"
+                           href="{{ url_for('prediction_page') }}">
+                            Start Your First Prediction
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+            <p class="disclaimer">
+
+                Research tumour-type classification only.
+                Model confidence does not represent clinical
+                certainty or diagnostic accuracy.
+
+            </p>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
